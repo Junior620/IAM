@@ -78,8 +78,18 @@ describe("IAM assistant input filtering", () => {
 
 describe("IAM assistant documentary retrieval", () => {
   it.each([
-    ["fr", "Bonjour, quels services propose l’IAM ?", "services", /douze domaines/i],
-    ["en", "Hi, what courses are available?", "academy", /workshops and modules/i],
+    [
+      "fr",
+      "Bonjour, quels services propose l’IAM ?",
+      "services",
+      /douze domaines/i,
+    ],
+    [
+      "en",
+      "Hi, what courses are available?",
+      "academy",
+      /workshops and modules/i,
+    ],
     ["fr", "Comment contacter IAM ?", "contact", /Bonamoussadi/],
     ["fr", "Quelles sont vos priorités ?", "priorities", /huit priorités/i],
     ["en", "What are IAM priorities?", "priorities", /eight priorities/i],
@@ -103,33 +113,48 @@ describe("IAM assistant documentary retrieval", () => {
     "Quelle est la météo à Douala ?",
     "What is the weather in Cameroon?",
     "Quelle est la capitale de la France ?",
-  ])("declines unrelated questions instead of using incidental matches: %s", (query) => {
-    expect(isAssistantOutOfScope(query)).toBe(true);
-    const entries = selectAssistantKnowledge(query, "fr");
-    expect(entries).toEqual([]);
-    expect(localAssistantAnswer(query, "fr", entries)).toMatch(/uniquement aux questions sur l’IAM/);
-  });
+  ])(
+    "declines unrelated questions instead of using incidental matches: %s",
+    (query) => {
+      expect(isAssistantOutOfScope(query)).toBe(true);
+      const entries = selectAssistantKnowledge(query, "fr");
+      expect(entries).toEqual([]);
+      expect(localAssistantAnswer(query, "fr", entries)).toMatch(
+        /uniquement aux questions sur l’IAM/,
+      );
+    },
+  );
 
   it("does not match substrings inside longer unrelated words", () => {
     expect(selectAssistantKnowledge("hier", "fr")).toEqual([]);
     expect(selectAssistantKnowledge("donjon", "fr")).toEqual([]);
-    expect(assistantSearchTerms("Bonjour, quelles FORMATIONS sont disponibles ?")).toEqual(["formation"]);
+    expect(
+      assistantSearchTerms("Bonjour, quelles FORMATIONS sont disponibles ?"),
+    ).toEqual(["formation"]);
   });
 
   it("uses a relevant approved CMS source", () => {
-    const entries: AssistantKnowledgeEntry[] = [{
-      id: "cms-training",
-      title: "Formation en cosmétologie",
-      path: "/academie/cosmetologie",
-      content: "La formation en cosmétologie aborde la qualité des produits cosmétiques.",
-      keywords: ["cosmétologie", "formation"],
-    }];
-    expect(selectAssistantKnowledge("Formation en cosmétologie", "fr", entries)[0]?.id).toBe("cms-training");
+    const entries: AssistantKnowledgeEntry[] = [
+      {
+        id: "cms-training",
+        title: "Formation en cosmétologie",
+        path: "/academie/cosmetologie",
+        content:
+          "La formation en cosmétologie aborde la qualité des produits cosmétiques.",
+        keywords: ["cosmétologie", "formation"],
+      },
+    ];
+    expect(
+      selectAssistantKnowledge("Formation en cosmétologie", "fr", entries)[0]
+        ?.id,
+    ).toBe("cms-training");
   });
 
   it("does not present course topics as an answer about missing fees", () => {
     const query = "Combien coûtent les formations ?";
     const entries = selectAssistantKnowledge(query, "fr");
-    expect(localAssistantAnswer(query, "fr", entries)).toMatch(/ne permettent pas de confirmer ce détail/);
+    expect(localAssistantAnswer(query, "fr", entries)).toMatch(
+      /ne permettent pas de confirmer ce détail/,
+    );
   });
 });

@@ -94,14 +94,12 @@ describe("assistant Sanity knowledge", () => {
           id: "approved-course",
           slug: "atelier-cosmetique",
           kind: "course",
-          summary:
-            "Un atelier consacré à la qualité des produits cosmétiques.",
+          summary: "Un atelier consacré à la qualité des produits cosmétiques.",
         }),
         expect.objectContaining({
           id: "approved-article",
           kind: "article",
-          summary:
-            "Une rencontre des partenaires de l’IAM sur la cosmétique.",
+          summary: "Une rencontre des partenaires de l’IAM sur la cosmétique.",
         }),
       ]),
     );

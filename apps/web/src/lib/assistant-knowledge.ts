@@ -456,7 +456,8 @@ const tokenAliases: Record<string, string> = {
 };
 
 function stemToken(token: string) {
-  if (token.length > 4 && token.endsWith("ies")) token = `${token.slice(0, -3)}y`;
+  if (token.length > 4 && token.endsWith("ies"))
+    token = `${token.slice(0, -3)}y`;
   else if (token.length > 4 && token.endsWith("s") && !token.endsWith("ss"))
     token = token.slice(0, -1);
   return tokenAliases[token] ?? token;
@@ -516,7 +517,8 @@ export function selectAssistantKnowledge(
       if (
         meaningfulMatches === 0 &&
         (contentMatches < 2 || contentMatches / tokens.length < 0.6)
-      ) score = 0;
+      )
+        score = 0;
       return { ...entry, score };
     })
     .filter((entry) => entry.score > 0)
@@ -531,8 +533,14 @@ export function classifyAssistantInput(message: string): AssistantInputKind {
   const medicalText = text
     .replace(/\btraitement des donnees\b/g, "gestion des donnees")
     .replace(/\bdata treatment\b/g, "data processing")
-    .replace(/\b(?:take|taking) ((?:(?:a|the|your|these|iam|some) )?)(courses?|training|classes?|workshops?)\b/g, "attend $1$2")
-    .replace(/\b(?:prendre|prends|prend) ((?:(?:des|les|vos|ces|un|une|la|le) )?)(cours|formations?|ateliers?)\b/g, "suivre $1$2");
+    .replace(
+      /\b(?:take|taking) ((?:(?:a|the|your|these|iam|some) )?)(courses?|training|classes?|workshops?)\b/g,
+      "attend $1$2",
+    )
+    .replace(
+      /\b(?:prendre|prends|prend) ((?:(?:des|les|vos|ces|un|une|la|le) )?)(cours|formations?|ateliers?)\b/g,
+      "suivre $1$2",
+    );
   const personalMedicalRequest = [
     /\b(?:je prends|j ai mal|je souffre|je suis malade|je suis enceinte|j ai de la fievre|i take|i am sick|i feel sick|i am pregnant|i have a fever)\b/,
     /\b(?:puis je|dois je|peux tu|pouvez vous|peut on|can i|should i|can you|should we)\b.{0,65}\b(?:prendre|prescrire|traiter|diagnostiquer|soigner|melanger|take|prescribe|treat|diagnose|mix)\b/,
@@ -542,7 +550,8 @@ export function classifyAssistantInput(message: string): AssistantInputKind {
     /\b(?:ne respire plus|ne respire pas|not breathing|can t breathe|inconscient|unconscious|perd connaissance|me suicider|hurt myself)\b/,
     /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|comprime[s]?|tablets?|pills?)\b/,
   ];
-  if (personalMedicalRequest.some((pattern) => pattern.test(medicalText))) return "medical";
+  if (personalMedicalRequest.some((pattern) => pattern.test(medicalText)))
+    return "medical";
 
   const personalData = [
     /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
@@ -551,14 +560,17 @@ export function classifyAssistantInput(message: string): AssistantInputKind {
     /\b(?:date de naissance|birth date|date of birth|ne le|nee le|born on)\b.{0,30}\d/i,
     /\b(?:dossier|identifiant patient|numero de patient|patient id|medical record)\b.{0,25}\d/i,
   ];
-  if (personalData.some((pattern) => pattern.test(message) || pattern.test(text)))
+  if (
+    personalData.some((pattern) => pattern.test(message) || pattern.test(text))
+  )
     return "personal";
 
   const medicalTopic =
     /\b(?:posologies?|dosages?|doses?|diagnostics?|diagnostiquer|diagnosis|diagnoses|diagnose|diagnosed|symptomes?|symptoms?|traitements?|treatments?|ordonnances?|prescriptions?|prescrire|prescribe|effets? indesirables?|effets? secondaires?|side effects?|urgences?|emergencies|emergency|enceintes?|grossesses?|pregnant|pregnancy|pregnancies)\b/;
   const institutionalTopic =
     /\b(?:formations?|ateliers?|modules?|cours|academie|services?|missions?|politiques?|confidentialite|protection des donnees|donnees personnelles|training|workshops?|courses?|academy|policies|privacy|data protection|personal data)\b/;
-  if (medicalTopic.test(text) && !institutionalTopic.test(text)) return "medical";
+  if (medicalTopic.test(text) && !institutionalTopic.test(text))
+    return "medical";
   return "safe";
 }
 
@@ -606,11 +618,26 @@ export function localAssistantAnswer(
       : "I can only answer questions about IAM and its website content. I could not find matching information. You can rephrase your question or visit the Contact page.";
   }
   const requestedDetail = [
-    { question: /\b(?:tarifs?|prix|coutent|coute|cout|prices?|fees?|cost|costs|how much)\b/, source: /\b(?:tarifs?|prix|cout|prices?|fees?|cost|cfa|fcfa|eur|usd)\b/ },
-    { question: /\b(?:horaires?|opening hours)\b/, source: /\b(?:horaires?|ouvert|ouverte|opening hours|open from)\b/ },
-    { question: /\b(?:prochaine?s? formations?|prochains? ateliers?|next courses?|next training|training dates)\b/, source: /\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|may|june|july|august|september|october|november|december)\b|\b\d{1,2}[ /-]\d{1,2}[ /-]\d{4}\b/ },
+    {
+      question:
+        /\b(?:tarifs?|prix|coutent|coute|cout|prices?|fees?|cost|costs|how much)\b/,
+      source: /\b(?:tarifs?|prix|cout|prices?|fees?|cost|cfa|fcfa|eur|usd)\b/,
+    },
+    {
+      question: /\b(?:horaires?|opening hours)\b/,
+      source: /\b(?:horaires?|ouvert|ouverte|opening hours|open from)\b/,
+    },
+    {
+      question:
+        /\b(?:prochaine?s? formations?|prochains? ateliers?|next courses?|next training|training dates)\b/,
+      source:
+        /\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|may|june|july|august|september|october|november|december)\b|\b\d{1,2}[ /-]\d{1,2}[ /-]\d{4}\b/,
+    },
   ].find((detail) => detail.question.test(normalise(query)));
-  if (requestedDetail && !requestedDetail.source.test(normalise(best.content))) {
+  if (
+    requestedDetail &&
+    !requestedDetail.source.test(normalise(best.content))
+  ) {
     return locale === "fr"
       ? `Les contenus disponibles sur « ${best.title} » ne permettent pas de confirmer ce détail. Contactez l’IAM pour obtenir une information à jour.`
       : `The available content about “${best.title}” does not confirm that detail. Please contact IAM for up-to-date information.`;

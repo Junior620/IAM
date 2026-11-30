@@ -73,7 +73,11 @@ function buildModelInput(
   return JSON.stringify({
     question: questions.at(-1),
     previousQuestions: questions.slice(0, -1),
-    sources: entries.map(({ title, path, content }) => ({ title, path, content })),
+    sources: entries.map(({ title, path, content }) => ({
+      title,
+      path,
+      content,
+    })),
   });
 }
 
@@ -120,14 +124,18 @@ async function approvedSanityEntries(
     const results = await Promise.all(
       terms.map((term) => repository.search(term, locale)),
     );
-    const records = [...new Map(results.flat().map((record) => [record.id, record])).values()];
+    const records = [
+      ...new Map(results.flat().map((record) => [record.id, record])).values(),
+    ];
     return records.flatMap((record) => {
       if (
         !record.summary ||
         record.editorialStatus !== "approved" ||
-        (record.verificationStatus && record.verificationStatus !== "verified") ||
+        (record.verificationStatus &&
+          record.verificationStatus !== "verified") ||
         !/^[a-zA-Z0-9][a-zA-Z0-9/_-]*$/.test(record.slug)
-      ) return [];
+      )
+        return [];
       return [
         {
           id: `sanity-${record.id}`,
@@ -217,10 +225,17 @@ export async function POST(request: Request) {
 
   // Never trust client-supplied assistant turns or replay refused user messages.
   const questions = messages
-    .filter((message) => message.role === "user" && classifyAssistantInput(message.content) === "safe")
+    .filter(
+      (message) =>
+        message.role === "user" &&
+        classifyAssistantInput(message.content) === "safe",
+    )
     .map((message) => message.content)
     .slice(-4);
-  if (isAssistantGreeting(latest.content) || isAssistantOutOfScope(latest.content)) {
+  if (
+    isAssistantGreeting(latest.content) ||
+    isAssistantOutOfScope(latest.content)
+  ) {
     return noStoreJson({
       answer: localAssistantAnswer(latest.content, locale, []),
       sources: [],
@@ -262,11 +277,7 @@ export async function POST(request: Request) {
   const additionalEntries = quotaVerified
     ? await approvedSanityEntries(query, locale)
     : [];
-  const selected = selectAssistantKnowledge(
-    query,
-    locale,
-    additionalEntries,
-  );
+  const selected = selectAssistantKnowledge(query, locale, additionalEntries);
   const fallback = localAssistantAnswer(latest.content, locale, selected);
   const aiConfigured = Boolean(
     process.env.OPENAI_API_KEY && process.env.OPENAI_ASSISTANT_MODEL,

@@ -13,10 +13,9 @@ describe("UnderConstructionPage", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Finalisation en cours")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Nous contacter/ })).toHaveAttribute(
-      "href",
-      "/contact",
-    );
+    expect(
+      screen.getByRole("link", { name: /Nous contacter/ }),
+    ).toHaveAttribute("href", "/contact");
   });
 
   it("presents the pending institutional page in English", () => {

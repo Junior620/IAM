@@ -88,8 +88,7 @@ const labels = {
     thinking: "I am checking IAM content...",
     error:
       "The service encountered a problem. Please try again or use the Contact page.",
-    timeout:
-      "The answer is taking too long. Please try again or contact IAM.",
+    timeout: "The answer is taking too long. Please try again or contact IAM.",
     rateLimit: (seconds: number) =>
       `You have reached the question limit. Try again in ${seconds} seconds or contact IAM.`,
     remaining: "characters available",
@@ -186,9 +185,13 @@ export function AssistantChat({ locale }: { locale: Locale }) {
       if (target) {
         if (!target.hasAttribute("tabindex")) {
           target.setAttribute("tabindex", "-1");
-          target.addEventListener("blur", () => target.removeAttribute("tabindex"), {
-            once: true,
-          });
+          target.addEventListener(
+            "blur",
+            () => target.removeAttribute("tabindex"),
+            {
+              once: true,
+            },
+          );
         }
         target.focus({ preventScroll: true });
       }
@@ -197,14 +200,17 @@ export function AssistantChat({ locale }: { locale: Locale }) {
     return () => window.cancelAnimationFrame(frame);
   }, [open, pathname]);
 
-  useEffect(() => () => {
-    const request = requestRef.current;
-    requestRef.current = null;
-    if (request) {
-      window.clearTimeout(request.timeout);
-      request.controller.abort();
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      const request = requestRef.current;
+      requestRef.current = null;
+      if (request) {
+        window.clearTimeout(request.timeout);
+        request.controller.abort();
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -280,9 +286,14 @@ export function AssistantChat({ locale }: { locale: Locale }) {
           });
           if (response.status === 429) {
             const retryAfter = response.headers?.get("Retry-After");
-            const seconds = retryAfter && /^\d+$/.test(retryAfter)
-              ? Number(retryAfter)
-              : Math.ceil(((Date.parse(retryAfter ?? "") || Date.now() + 60000) - Date.now()) / 1000);
+            const seconds =
+              retryAfter && /^\d+$/.test(retryAfter)
+                ? Number(retryAfter)
+                : Math.ceil(
+                    ((Date.parse(retryAfter ?? "") || Date.now() + 60000) -
+                      Date.now()) /
+                      1000,
+                  );
             failureMessage = text.rateLimit(Math.max(1, Math.ceil(seconds)));
           }
           if (!response.ok) throw new Error("Assistant request failed");
@@ -350,7 +361,11 @@ export function AssistantChat({ locale }: { locale: Locale }) {
   const handleInputKeyDown = (
     event: ReactKeyboardEvent<HTMLTextAreaElement>,
   ) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault();
       void ask(draft);
     }
@@ -395,66 +410,69 @@ export function AssistantChat({ locale }: { locale: Locale }) {
           </header>
 
           <div className="iam-assistant__body" ref={logRef}>
-          <div className="iam-assistant__safety" id="iam-assistant-disclaimer">
-            <ShieldCheck aria-hidden="true" />
-            <span>{text.disclaimer}</span>
-          </div>
+            <div
+              className="iam-assistant__safety"
+              id="iam-assistant-disclaimer"
+            >
+              <ShieldCheck aria-hidden="true" />
+              <span>{text.disclaimer}</span>
+            </div>
 
-          <div
-            className="iam-assistant__log"
-            role="log"
-            aria-live="polite"
-            aria-relevant="additions"
-          >
-            {messages.map((message) => (
-              <article
-                className={`iam-assistant__message iam-assistant__message--${message.role}`}
-                key={message.id}
-              >
-                <p>{message.content}</p>
-                {message.role === "assistant" && message.mode ? (
-                  <small>{text.mode[message.mode]}</small>
-                ) : null}
-                {message.sources?.length ? (
-                  <div className="iam-assistant__sources">
-                    <strong>{text.sources}</strong>
-                    {message.sources.map((source) => (
-                      <Link
-                        href={source.path}
-                        key={`${message.id}-${source.path}`}
-                        onNavigate={() => navigateToSource(source.path)}
-                      >
-                        {source.title}
-                        <ExternalLink aria-hidden="true" />
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
-              </article>
-            ))}
-            {pending ? (
-              <div className="iam-assistant__typing" role="status">
-                <span />
-                <span />
-                <span />
-                <span className="sr-only">{text.thinking}</span>
+            <div
+              className="iam-assistant__log"
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions"
+            >
+              {messages.map((message) => (
+                <article
+                  className={`iam-assistant__message iam-assistant__message--${message.role}`}
+                  key={message.id}
+                >
+                  <p>{message.content}</p>
+                  {message.role === "assistant" && message.mode ? (
+                    <small>{text.mode[message.mode]}</small>
+                  ) : null}
+                  {message.sources?.length ? (
+                    <div className="iam-assistant__sources">
+                      <strong>{text.sources}</strong>
+                      {message.sources.map((source) => (
+                        <Link
+                          href={source.path}
+                          key={`${message.id}-${source.path}`}
+                          onNavigate={() => navigateToSource(source.path)}
+                        >
+                          {source.title}
+                          <ExternalLink aria-hidden="true" />
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+              ))}
+              {pending ? (
+                <div className="iam-assistant__typing" role="status">
+                  <span />
+                  <span />
+                  <span />
+                  <span className="sr-only">{text.thinking}</span>
+                </div>
+              ) : null}
+            </div>
+
+            {messages.length === 1 ? (
+              <div className="iam-assistant__suggestions">
+                {text.suggestions.map((suggestion) => (
+                  <button
+                    type="button"
+                    key={suggestion}
+                    onClick={() => void ask(suggestion)}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
               </div>
             ) : null}
-          </div>
-
-          {messages.length === 1 ? (
-            <div className="iam-assistant__suggestions">
-              {text.suggestions.map((suggestion) => (
-                <button
-                  type="button"
-                  key={suggestion}
-                  onClick={() => void ask(suggestion)}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          ) : null}
           </div>
 
           <form className="iam-assistant__form" onSubmit={submit}>
@@ -489,7 +507,9 @@ export function AssistantChat({ locale }: { locale: Locale }) {
               </span>
               <Link
                 href={localizePath(locale, "/confidentialite")}
-                onNavigate={() => navigateToSource(localizePath(locale, "/confidentialite"))}
+                onNavigate={() =>
+                  navigateToSource(localizePath(locale, "/confidentialite"))
+                }
               >
                 {locale === "fr" ? "Confidentialité" : "Privacy"}
               </Link>
